@@ -5,10 +5,14 @@ import com.pizzeria.pizzeria_whatsapp.entity.Presentacion;
 import com.pizzeria.pizzeria_whatsapp.entity.Producto;
 import com.pizzeria.pizzeria_whatsapp.repository.PresentacionRepository;
 import com.pizzeria.pizzeria_whatsapp.repository.ProductoRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ConversacionService {
+
+        @Value("${openai.api-key}")
+    private String openaiApiKey;
 
     private final PresentacionRepository presentacionRepository;
     private final ProductoRepository productoRepository;
