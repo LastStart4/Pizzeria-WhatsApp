@@ -1,12 +1,8 @@
 package com.pizzeria.pizzeria_whatsapp.controller;
 
 import com.pizzeria.pizzeria_whatsapp.entity.Producto;
-import com.pizzeria.pizzeria_whatsapp.repository.ProductoRepository;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.pizzeria.pizzeria_whatsapp.service.ProductoService;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -14,19 +10,24 @@ import java.util.List;
 @RequestMapping("/api/productos")
 public class ProductoController {
 
-    private final ProductoRepository productoRepository;
+    private final ProductoService productoService;
 
-    public ProductoController(ProductoRepository productoRepository) {
-        this.productoRepository = productoRepository;
+    public ProductoController(ProductoService productoService) {
+        this.productoService = productoService;
     }
 
     @GetMapping
     public List<Producto> listarProductos() {
-        return productoRepository.findAll();
+        return productoService.listarProductos();
+    }
+
+    @GetMapping("/activos")
+    public List<Producto> listarProductosActivos() {
+        return productoService.listarProductosActivos();
     }
 
     @PostMapping
     public Producto crearProducto(@RequestBody Producto producto) {
-        return productoRepository.save(producto);
+        return productoService.crearProducto(producto);
     }
 }

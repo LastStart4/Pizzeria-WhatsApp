@@ -1,15 +1,13 @@
 package com.pizzeria.pizzeria_whatsapp.controller;
 
 import com.pizzeria.pizzeria_whatsapp.dto.DetallePedidoRequest;
-import com.pizzeria.pizzeria_whatsapp.entity.Cliente;
-import com.pizzeria.pizzeria_whatsapp.entity.DetallePedido;
-import com.pizzeria.pizzeria_whatsapp.entity.Pedido;
-import com.pizzeria.pizzeria_whatsapp.entity.Presentacion;
-import com.pizzeria.pizzeria_whatsapp.repository.ClienteRepository;
-import com.pizzeria.pizzeria_whatsapp.repository.DetallePedidoRepository;
-import com.pizzeria.pizzeria_whatsapp.repository.PedidoRepository;
-import com.pizzeria.pizzeria_whatsapp.repository.PresentacionRepository;
+import com.pizzeria.pizzeria_whatsapp.dto.PedidoRequest;
 import com.pizzeria.pizzeria_whatsapp.dto.UbicacionRequest;
+import com.pizzeria.pizzeria_whatsapp.entity.Pedido;
+import com.pizzeria.pizzeria_whatsapp.service.PedidoService;
+import com.pizzeria.pizzeria_whatsapp.dto.EstadoPedidoRequest;
+import com.pizzeria.pizzeria_whatsapp.dto.ActualizarCantidadRequest;
+import com.pizzeria.pizzeria_whatsapp.dto.MontoRecibidoRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,31 +16,20 @@ import java.util.List;
 @RequestMapping("/api/pedidos")
 public class PedidoController {
 
-    private final PedidoRepository pedidoRepository;
-    private final DetallePedidoRepository detallePedidoRepository;
-    private final PresentacionRepository presentacionRepository;
-    private final ClienteRepository clienteRepository;
+    private final PedidoService pedidoService;
 
-    public PedidoController(
-            PedidoRepository pedidoRepository,
-            DetallePedidoRepository detallePedidoRepository,
-            PresentacionRepository presentacionRepository,
-            ClienteRepository clienteRepository) {
-
-        this.pedidoRepository = pedidoRepository;
-        this.detallePedidoRepository = detallePedidoRepository;
-        this.presentacionRepository = presentacionRepository;
-        this.clienteRepository = clienteRepository;
+    public PedidoController(PedidoService pedidoService) {
+        this.pedidoService = pedidoService;
     }
 
     @GetMapping
     public List<Pedido> listarPedidos() {
-        return pedidoRepository.findAll();
+        return pedidoService.listarPedidos();
     }
 
     @PostMapping
-    public Pedido crearPedido(@RequestBody Pedido pedido) {
-        return pedidoRepository.save(pedido);
+    public Pedido crearPedido(@RequestBody PedidoRequest request) {
+        return pedidoService.crearPedido(request);
     }
 
     @PostMapping("/{pedidoId}/detalles")
@@ -50,65 +37,75 @@ public class PedidoController {
             @PathVariable Long pedidoId,
             @RequestBody DetallePedidoRequest request) {
 
-        Pedido pedido = pedidoRepository
-                .findById(pedidoId)
-                .orElseThrow();
-
-        Presentacion presentacion = presentacionRepository
-                .findById(request.getPresentacionId())
-                .orElseThrow();
-
-        DetallePedido detalle = new DetallePedido(
-                request.getCantidad(),
-                presentacion.getPrecio(),
-                pedido,
-                presentacion
+        return pedidoService.agregarDetalle(
+                pedidoId,
+                request
         );
-
-        detallePedidoRepository.save(detalle);
-
-        pedido.getDetalles().add(detalle);
-
-        pedido.recalcularTotal();
-
-        return pedidoRepository.save(pedido);
     }
+
+    @PutMapping("/{pedidoId}/detalles/{detalleId}")
+public Pedido actualizarCantidadDetalle(
+        @PathVariable Long pedidoId,
+        @PathVariable Long detalleId,
+        @RequestBody ActualizarCantidadRequest request) {
+
+    return pedidoService.actualizarCantidadDetalle(
+            pedidoId,
+            detalleId,
+            request
+    );
+}
+        @DeleteMapping("/{pedidoId}/detalles/{detalleId}")
+public Pedido eliminarDetalle(
+        @PathVariable Long pedidoId,
+        @PathVariable Long detalleId) {
+
+    return pedidoService.eliminarDetalle(
+            pedidoId,
+            detalleId
+    );
+}
 
     @PutMapping("/{pedidoId}/cliente/{clienteId}")
     public Pedido asignarCliente(
             @PathVariable Long pedidoId,
             @PathVariable Long clienteId) {
 
-        Pedido pedido = pedidoRepository
-                .findById(pedidoId)
-                .orElseThrow();
-
-        Cliente cliente = clienteRepository
-                .findById(clienteId)
-                .orElseThrow();
-
-        pedido.setCliente(cliente);
-
-        return pedidoRepository.save(pedido);
-    }
-    @PutMapping("/{pedidoId}/ubicacion")
-public Pedido asignarUbicacion(
-        @PathVariable Long pedidoId,
-        @RequestBody UbicacionRequest request) {
-
-    Pedido pedido = pedidoRepository
-            .findById(pedidoId)
-            .orElseThrow();
-
-    if (!pedido.getTipo().equalsIgnoreCase("DELIVERY")) {
-        throw new IllegalArgumentException(
-                "Solo los pedidos DELIVERY pueden tener una ubicación"
+        return pedidoService.asignarCliente(
+                pedidoId,
+                clienteId
         );
     }
 
-    pedido.setLatitud(request.getLatitud());
-    pedido.setLongitud(request.getLongitud());
+    @PutMapping("/{pedidoId}/ubicacion")
+    public Pedido asignarUbicacion(
+            @PathVariable Long pedidoId,
+            @RequestBody UbicacionRequest request) {
 
-    return pedidoRepository.save(pedido);
+        return pedidoService.asignarUbicacion(
+                pedidoId,
+                request
+        );
+    }
+
+    @PutMapping("/{pedidoId}/estado")
+public Pedido cambiarEstado(
+        @PathVariable Long pedidoId,
+        @RequestBody EstadoPedidoRequest request) {
+
+    return pedidoService.cambiarEstado(
+            pedidoId,
+            request.getEstado()
+    );
+}
+@PutMapping("/{pedidoId}/pago")
+public Pedido registrarMontoRecibido(
+        @PathVariable Long pedidoId,
+        @RequestBody MontoRecibidoRequest request) {
+
+    return pedidoService.registrarMontoRecibido(
+            pedidoId,
+            request
+    );
 }
 }

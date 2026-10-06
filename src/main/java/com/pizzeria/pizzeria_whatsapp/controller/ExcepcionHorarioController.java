@@ -29,4 +29,10 @@ public class ExcepcionHorarioController {
 
         return excepcionHorarioRepository.save(excepcionHorario);
     }
+
+    @DeleteMapping("/{id}")
+    public void eliminarExcepcion(@PathVariable Long id) {
+
+        excepcionHorarioRepository.deleteById(id);
+    }
 }

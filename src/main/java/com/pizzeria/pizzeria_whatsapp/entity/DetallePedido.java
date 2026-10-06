@@ -30,6 +30,10 @@ public class DetallePedido {
     @JoinColumn(name = "presentacion_id", nullable = false)
     private Presentacion presentacion;
 
+    @ManyToOne
+    @JoinColumn(name = "segunda_presentacion_id")
+    private Presentacion segundaPresentacion;
+
     public DetallePedido() {
     }
 
@@ -79,5 +83,13 @@ public class DetallePedido {
 
     public void setPresentacion(Presentacion presentacion) {
         this.presentacion = presentacion;
+    }
+
+    public Presentacion getSegundaPresentacion() {
+        return segundaPresentacion;
+    }
+
+    public void setSegundaPresentacion(Presentacion segundaPresentacion) {
+        this.segundaPresentacion = segundaPresentacion;
     }
 }

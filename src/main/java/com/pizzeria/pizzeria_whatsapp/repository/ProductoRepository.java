@@ -1,9 +1,11 @@
-
 package com.pizzeria.pizzeria_whatsapp.repository;
 
 import com.pizzeria.pizzeria_whatsapp.entity.Producto;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ProductoRepository extends JpaRepository<Producto, Long> {
-}
+import java.util.Optional;
 
+public interface ProductoRepository extends JpaRepository<Producto, Long> {
+
+    Optional<Producto> findByNombreIgnoreCase(String nombre);
+}

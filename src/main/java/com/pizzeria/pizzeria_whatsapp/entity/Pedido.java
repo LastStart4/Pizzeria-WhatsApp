@@ -23,6 +23,12 @@ public class Pedido {
 
     private String estado;
 
+    private String metodoPago;
+
+    private BigDecimal montoRecibido;
+
+    private BigDecimal vuelto;
+
     private BigDecimal total;
 
     private Double latitud;
@@ -33,7 +39,7 @@ public class Pedido {
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
 
-    @OneToMany(mappedBy = "pedido")
+    @OneToMany(mappedBy = "pedido", orphanRemoval = true)
     private List<DetallePedido> detalles = new ArrayList<>();
 
     public Pedido() {
@@ -103,6 +109,30 @@ public class Pedido {
 
     public void setLongitud(Double longitud) {
         this.longitud = longitud;
+    }
+
+    public String getMetodoPago() {
+        return metodoPago;
+    }
+
+    public void setMetodoPago(String metodoPago) {
+        this.metodoPago = metodoPago;
+    }
+
+    public BigDecimal getMontoRecibido() {
+        return montoRecibido;
+    }
+
+    public void setMontoRecibido(BigDecimal montoRecibido) {
+        this.montoRecibido = montoRecibido;
+    }
+
+    public BigDecimal getVuelto() {
+        return vuelto;
+    }
+
+    public void setVuelto(BigDecimal vuelto) {
+        this.vuelto = vuelto;
     }
 
     public void recalcularTotal() {
