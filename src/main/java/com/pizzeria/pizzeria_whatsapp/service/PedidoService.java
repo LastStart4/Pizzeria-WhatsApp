@@ -489,4 +489,27 @@ public Pedido registrarMontoRecibido(
     return pedidoRepository.save(pedido);
 }
 
+public Pedido obtenerOCrearPedidoPendiente(Cliente cliente) {
+
+    List<Pedido> pedidosPendientes = pedidoRepository
+            .findByCliente_IdAndEstadoIgnoreCaseOrderByIdDesc(
+                    cliente.getId(),
+                    "PENDIENTE"
+            );
+
+    if (!pedidosPendientes.isEmpty()) {
+        return pedidosPendientes.get(0);
+    }
+
+    Pedido pedido = new Pedido(
+            null,
+            "PENDIENTE",
+            BigDecimal.ZERO
+    );
+
+    pedido.setCliente(cliente);
+
+    return pedidoRepository.save(pedido);
+}
+
 }

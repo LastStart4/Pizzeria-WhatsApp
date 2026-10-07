@@ -1,59 +1,74 @@
+
 package com.pizzeria.pizzeria_whatsapp.service;
 
+import com.pizzeria.pizzeria_whatsapp.dto.DetallePedidoRequest;
 import com.pizzeria.pizzeria_whatsapp.dto.InterpretacionMensajeResponse;
+import com.pizzeria.pizzeria_whatsapp.entity.Cliente;
+import com.pizzeria.pizzeria_whatsapp.entity.Pedido;
 import com.pizzeria.pizzeria_whatsapp.entity.Presentacion;
 import com.pizzeria.pizzeria_whatsapp.entity.Producto;
+import com.pizzeria.pizzeria_whatsapp.repository.PedidoRepository;
 import com.pizzeria.pizzeria_whatsapp.repository.PresentacionRepository;
 import com.pizzeria.pizzeria_whatsapp.repository.ProductoRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ConversacionService {
 
-        @Value("${openai.api-key}")
-    private String openaiApiKey;
-
     private final PresentacionRepository presentacionRepository;
     private final ProductoRepository productoRepository;
+    private final OpenAIService openAIService;
+    private final ClienteService clienteService;
+    private final PedidoRepository pedidoRepository;
+    private final PedidoService pedidoService;
 
     public ConversacionService(
             PresentacionRepository presentacionRepository,
-            ProductoRepository productoRepository) {
+            ProductoRepository productoRepository,
+            OpenAIService openAIService,
+            ClienteService clienteService,
+            PedidoRepository pedidoRepository,
+            PedidoService pedidoService) {
 
         this.presentacionRepository = presentacionRepository;
         this.productoRepository = productoRepository;
+        this.openAIService = openAIService;
+        this.clienteService = clienteService;
+        this.pedidoRepository = pedidoRepository;
+        this.pedidoService = pedidoService;
     }
 
-    public InterpretacionMensajeResponse interpretarMensaje(String mensaje) {
+    public InterpretacionMensajeResponse interpretarMensaje(
+            String telefono,
+            String mensaje) {
 
-        String texto = mensaje.toLowerCase();
+        Cliente cliente = clienteService.buscarPorTelefono(telefono);
+
+        if (cliente == null) {
+            throw new IllegalArgumentException(
+                    "No se encontró un cliente con el teléfono indicado"
+            );
+        }
+
+        Pedido pedido = pedidoService.obtenerOCrearPedidoPendiente(cliente);
+
+        InterpretacionMensajeResponse interpretacion =
+                openAIService.interpretarMensaje(mensaje);
+
+        String nombreProducto = interpretacion.getProducto();
+
+        if (nombreProducto.equalsIgnoreCase("pepperoni")
+                || nombreProducto.equalsIgnoreCase("pizza de pepperoni")) {
+
+            nombreProducto = "Peperoni";
+        }
 
         Producto productoEncontrado = productoRepository
-                .findAll()
-                .stream()
+                .findByNombreIgnoreCase(nombreProducto)
                 .filter(Producto::isActivo)
-                .filter(producto ->
-                        texto.contains(producto.getNombre().toLowerCase())
-                )
-                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró el producto solicitado"
                 ));
-
-        String presentacion = "Familiar";
-
-        if (texto.contains("personal")) {
-            presentacion = "Personal";
-        } else if (texto.contains("mediana")) {
-            presentacion = "Mediana";
-        } else if (texto.contains("familiar")) {
-            presentacion = "Familiar";
-        }
-
-        Integer cantidad = obtenerCantidad(texto);
-
-        String presentacionBuscada = presentacion;
 
         Presentacion presentacionEncontrada = presentacionRepository
                 .findAll()
@@ -62,41 +77,43 @@ public class ConversacionService {
                         p.getProducto().getId()
                                 .equals(productoEncontrado.getId())
                                 && p.getNombre()
-                                .equalsIgnoreCase(presentacionBuscada)
+                                .equalsIgnoreCase(
+                                        interpretacion.getPresentacion()
+                                )
                 )
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la presentación solicitada"
                 ));
 
-        return new InterpretacionMensajeResponse(
-        "AGREGAR_PRODUCTO",
-        productoEncontrado.getNombre(),
-        null,
-        presentacionEncontrada.getNombre(),
-        cantidad,
-        presentacionEncontrada.getPrecio()
-);
-    }
+        interpretacion.setProducto(
+                productoEncontrado.getNombre()
+        );
 
-    private Integer obtenerCantidad(String texto) {
+        interpretacion.setPresentacion(
+                presentacionEncontrada.getNombre()
+        );
 
-        if (texto.contains("cinco") || texto.contains("5")) {
-            return 5;
-        }
+        interpretacion.setPrecioUnitario(
+                presentacionEncontrada.getPrecio()
+        );
 
-        if (texto.contains("cuatro") || texto.contains("4")) {
-            return 4;
-        }
+        DetallePedidoRequest detalleRequest =
+                new DetallePedidoRequest();
 
-        if (texto.contains("tres") || texto.contains("3")) {
-            return 3;
-        }
+        detalleRequest.setPresentacionId(
+                presentacionEncontrada.getId()
+        );
 
-        if (texto.contains("dos") || texto.contains("2")) {
-            return 2;
-        }
+        detalleRequest.setCantidad(
+                interpretacion.getCantidad()
+        );
 
-        return 1;
+        pedidoService.agregarDetalle(
+                pedido.getId(),
+                detalleRequest
+        );
+
+        return interpretacion;
     }
 }

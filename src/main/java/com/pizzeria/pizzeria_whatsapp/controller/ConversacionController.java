@@ -1,3 +1,4 @@
+
 package com.pizzeria.pizzeria_whatsapp.controller;
 
 import com.pizzeria.pizzeria_whatsapp.dto.InterpretacionMensajeResponse;
@@ -22,6 +23,7 @@ public class ConversacionController {
             @RequestBody MensajeRequest request) {
 
         return conversacionService.interpretarMensaje(
+                request.getTelefono(),
                 request.getMensaje()
         );
     }
