@@ -45,8 +45,9 @@ public class ConversacionService {
         Cliente cliente = clienteService.buscarPorTelefono(telefono);
 
         if (cliente == null) {
-            throw new IllegalArgumentException(
-                    "No se encontró un cliente con el teléfono indicado"
+            cliente = clienteService.buscarOCrear(
+                    "Cliente WhatsApp",
+                    telefono
             );
         }
 

@@ -398,6 +398,7 @@ public Pedido actualizarCantidadDetalle(
     detalle.setCantidad(request.getCantidad());
 
     pedido.recalcularTotal();
+    recalcularVueltoEfectivo(pedido);
 
     return pedidoRepository.save(pedido);
 }
@@ -429,6 +430,7 @@ public Pedido eliminarDetalle(
     pedido.getDetalles().remove(detalle);
 
     pedido.recalcularTotal();
+    recalcularVueltoEfectivo(pedido);
 
     return pedidoRepository.save(pedido);
 }
@@ -510,6 +512,23 @@ public Pedido obtenerOCrearPedidoPendiente(Cliente cliente) {
     pedido.setCliente(cliente);
 
     return pedidoRepository.save(pedido);
+}
+
+private void recalcularVueltoEfectivo(Pedido pedido) {
+    if (!"EFECTIVO".equalsIgnoreCase(pedido.getMetodoPago())
+            || pedido.getMontoRecibido() == null) {
+        return;
+    }
+
+    if (pedido.getMontoRecibido().compareTo(pedido.getTotal()) < 0) {
+        throw new IllegalArgumentException(
+                "El monto recibido no alcanza para pagar el pedido"
+        );
+    }
+
+    pedido.setVuelto(
+            pedido.getMontoRecibido().subtract(pedido.getTotal())
+    );
 }
 
 }

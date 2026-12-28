@@ -15,11 +15,16 @@ public class OpenAIService {
 
     private final RestClient restClient;
     private final JsonMapper objectMapper;
+    private final String apiKey;
+    private final String model;
 
     public OpenAIService(
             @Value("${openai.api-key}") String apiKey,
+            @Value("${openai.model:gpt-4o-mini}") String model,
             JsonMapper objectMapper) {
 
+        this.apiKey = apiKey;
+        this.model = model;
         this.restClient = RestClient.builder()
                 .baseUrl("https://api.openai.com/v1")
                 .defaultHeader(
@@ -36,13 +41,25 @@ public class OpenAIService {
     }
 
     public InterpretacionMensajeResponse interpretarMensaje(String mensaje) {
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException(
+                    "OPENAI_API_KEY no está configurada"
+            );
+        }
 
         Map<String, Object> schema = Map.of(
                 "type", "object",
                 "properties", Map.of(
                         "intencion", Map.of(
                                 "type", "string",
-                                "enum", java.util.List.of("AGREGAR_PRODUCTO")
+                                "enum", java.util.List.of(
+                                        "AGREGAR_PRODUCTO",
+                                        "SALUDO",
+                                        "CONSULTAR_MENU",
+                                        "CONSULTAR_PEDIDO",
+                                        "CANCELAR_PEDIDO",
+                                        "CONFIRMAR_PEDIDO"
+                                )
                         ),
                         "producto", Map.of(
                                 "type", "string"
@@ -75,7 +92,7 @@ public class OpenAIService {
         );
 
         Map<String, Object> request = Map.of(
-                "model", "gpt-6-luna",
+                "model", model,
                 "input", mensaje,
                 "instructions",
                 "Interpreta el mensaje de un cliente de una pizzeria. " +
