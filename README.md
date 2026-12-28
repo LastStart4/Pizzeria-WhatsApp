@@ -171,6 +171,8 @@ Copia `.env.example` a `.env` y configura estos valores en tu entorno o platafor
 | `WHATSAPP_PHONE_NUMBER_ID` | Meta for Developers, WhatsApp > API Setup | Identifica el número remitente |
 | `WHATSAPP_VERIFY_TOKEN` | Credencial que tú defines | Verifica el webhook durante la configuración |
 | `WHATSAPP_API_VERSION` | Meta Graph API | Versión de API; el valor por defecto es `v22.0` |
+| `WHATSAPP_APP_SECRET` | Meta App Dashboard > App Settings > Basic | Valida la firma HMAC de cada webhook |
+| `ADMIN_API_KEY` | Clave aleatoria que tú defines | Protege los endpoints administrativos mediante el encabezado `X-API-Key` |
 
 En Windows PowerShell puedes definir las variables para la ejecución actual:
 
@@ -182,6 +184,8 @@ $env:OPENAI_API_KEY="tu-api-key"
 $env:WHATSAPP_ACCESS_TOKEN="tu-token"
 $env:WHATSAPP_PHONE_NUMBER_ID="tu-phone-number-id"
 $env:WHATSAPP_VERIFY_TOKEN="tu-token-de-verificacion"
+$env:WHATSAPP_APP_SECRET="tu-app-secret"
+$env:ADMIN_API_KEY="una-clave-larga-y-aleatoria"
 .\mvnw.cmd spring-boot:run
 ```
 

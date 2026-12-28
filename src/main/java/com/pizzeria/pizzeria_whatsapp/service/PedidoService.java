@@ -44,6 +44,14 @@ public class PedidoService {
 
     public Pedido crearPedido(PedidoRequest request) {
 
+    if (request == null
+            || request.getTipo() == null
+            || request.getMetodoPago() == null) {
+        throw new IllegalArgumentException(
+                "tipo y metodoPago son obligatorios"
+        );
+    }
+
     if (!request.getTipo().equalsIgnoreCase("DELIVERY")
             && !request.getTipo().equalsIgnoreCase("RECOJO")
             && !request.getTipo().equalsIgnoreCase("LOCAL")) {

@@ -56,7 +56,22 @@ public class ConversacionService {
         InterpretacionMensajeResponse interpretacion =
                 openAIService.interpretarMensaje(mensaje);
 
+        if (!"AGREGAR_PRODUCTO".equalsIgnoreCase(
+                interpretacion.getIntencion())) {
+            return interpretacion;
+        }
+
         String nombreProducto = interpretacion.getProducto();
+
+        if (nombreProducto == null || nombreProducto.isBlank()
+                || interpretacion.getPresentacion() == null
+                || interpretacion.getPresentacion().isBlank()
+                || interpretacion.getCantidad() == null
+                || interpretacion.getCantidad() <= 0) {
+            throw new IllegalArgumentException(
+                    "Falta indicar producto, presentación o cantidad"
+            );
+        }
 
         if (nombreProducto.equalsIgnoreCase("pepperoni")
                 || nombreProducto.equalsIgnoreCase("pizza de pepperoni")) {

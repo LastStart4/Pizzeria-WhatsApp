@@ -64,6 +64,9 @@ public class OpenAIService {
                         "producto", Map.of(
                                 "type", "string"
                         ),
+                        "segundoProducto", Map.of(
+                                "type", "string"
+                        ),
                         "presentacion", Map.of(
                                 "type", "string"
                         ),
@@ -74,6 +77,7 @@ public class OpenAIService {
                 "required", java.util.List.of(
                         "intencion",
                         "producto",
+                        "segundoProducto",
                         "presentacion",
                         "cantidad"
                 ),
